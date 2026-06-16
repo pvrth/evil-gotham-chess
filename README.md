@@ -11,3 +11,4 @@ I will also share a Link of my Excalidraw so you can see diagrams of my projects
 AND I THINK BULLET CHESS FEATURE WILL BE A BIT HARD TO DO 
 
 I AM NOT CONTRIBUTING IN THIS PROJECT FOR NOW 
+I GOT ALLAT OF WORK TO DO 
