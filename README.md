@@ -16,3 +16,5 @@ I GOT ALLAT OF WORK TO DO
 I AM WORKING ON DUSIGO
 
 Almost there, Now working on Application (DUSIGO AI)
+
+DUSIGO FTW
