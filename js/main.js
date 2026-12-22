@@ -2,37 +2,42 @@ import { GameState } from './gameState.js';
 import { ChessBoardUI } from './board.js';
 import { Lc0Engine, PRESET_NETS, readWeightFile } from './engine.js';
 import { getPieceImage } from './pieces.js';
+import { pickContextualQuote } from './quotes.js';
 
 const NODE_PRESETS = [1, 16, 64, 200, 500, 1000];
 
 const GOTHAM_PERSONAS = {
   easy: {
+    key: 'easy',
     name: 'Blindfold Gotham',
     avatar: 'images/main-imgs/blindfold-gotham.png',
     netKey: 'tinygyal-8',
     nodesIndex: 1, // 16 nodes
-    quip: '“I can’t even see the board and I’m still playing.”',
+    quip: "I can't even see the board.",
   },
   medium: {
+    key: 'medium',
     name: 'Neutral Gotham',
     avatar: 'images/main-imgs/neutral-gotham.png',
     netKey: 'goodgyal-5',
     nodesIndex: 2, // 64 nodes
-    quip: '“Solid moves only. Show me what you’ve got.”',
+    quip: "Let's think about this.",
   },
   hard: {
+    key: 'hard',
     name: 'Evil Gotham',
     avatar: 'images/main-imgs/evil-gotham.png',
     netKey: 'evilgyal-6',
     nodesIndex: 2, // 64 nodes
-    quip: '“Show me your best. Or don’t.”',
+    quip: 'I HAVE A PLAN.',
   },
   extreme: {
+    key: 'extreme',
     name: 'Mitten-Licker Gotham',
     avatar: 'images/main-imgs/mitten-licker-gotham.png',
     netKey: 'evilgyal-6',
     nodesIndex: 4, // 500 nodes
-    quip: '“Mittens mode activated. Good luck.”',
+    quip: 'THE CAT HAS CALCULATED.',
   },
 };
 
@@ -73,6 +78,8 @@ const els = {
   bottomAvatarImg: document.getElementById('bottomAvatarImg'),
   topTag: document.getElementById('topTag'),
   bottomTag: document.getElementById('bottomTag'),
+  topTraits: document.getElementById('topTraits'),
+  bottomTraits: document.getElementById('bottomTraits'),
   topQuip: document.getElementById('topQuip'),
   bottomQuip: document.getElementById('bottomQuip'),
   topCaptured: document.getElementById('topCaptured'),
@@ -119,8 +126,10 @@ function getNodes() {
 }
 
 function setEnginePill(state, text) {
-  els.engineStatusPill.dataset.state = state;
-  els.engineStatusText.textContent = text;
+  if (els.engineStatusPill && els.engineStatusText) {
+    els.engineStatusPill.dataset.state = state;
+    els.engineStatusText.textContent = text;
+  }
   if (els.heroStatusBadge) {
     els.heroStatusBadge.textContent =
       state === 'ready' ? 'ONLINE' : state === 'thinking' ? 'THINKING' : state === 'error' ? 'OFFLINE' : 'LOADING';
@@ -200,19 +209,29 @@ function renderPvLines(lines, turnColor) {
   }
 }
 
-const EVIL_QUIPS = [
-  '“Sacrifices are inevitable.”',
-  '“You really thought that square was safe?”',
-  '“THE ROOK?!”',
-  '“Blunder detected. Probably.”',
-  '“Chaos is my opening prep.”',
-  '“Go ahead. Push that pawn.”',
-];
-
 let currentQuip = activePersona.quip;
+let lastBotCp = null;
+let botMoveCount = 0;
 
-function pickEvilQuip() {
-  currentQuip = EVIL_QUIPS[Math.floor(Math.random() * EVIL_QUIPS.length)];
+function pickEvilQuip({ actor, move, botCp }) {
+  const mat = game.getMaterialSummary();
+  const botColor = getHumanSide() === 'w' ? 'b' : 'w';
+  const botMaterialDiff = botColor === 'w' ? mat.diff : -mat.diff;
+  currentQuip = pickContextualQuote({
+    personaKey: activePersona.key,
+    actor,
+    move,
+    isCheck: game.inCheck(),
+    isCheckmate: game.chess.isCheckmate(),
+    ply: game.getSanHistory().length,
+    botCp,
+    prevBotCp: lastBotCp,
+    botMaterialDiff,
+    lastQuote: currentQuip,
+  });
+  if (botCp !== null && botCp !== undefined) {
+    lastBotCp = botCp;
+  }
 }
 
 function renderPlayerBars() {
@@ -221,7 +240,7 @@ function renderPlayerBars() {
   const isBot = getMode() === 'bot';
   const humanSide = getHumanSide();
 
-  const applyStrip = (color, nameEl, avatarSpan, avatarImg, tagEl, quipEl, barEl) => {
+  const applyStrip = (color, nameEl, avatarSpan, avatarImg, quipEl, barEl) => {
     const colorName = color === 'w' ? 'White' : 'Black';
     const isEvilGotham = isBot && color !== humanSide;
     nameEl.textContent = isEvilGotham ? `${activePersona.name} (${colorName})` : (isBot ? `You (${colorName})` : `Player (${colorName})`);
@@ -229,16 +248,34 @@ function renderPlayerBars() {
     avatarImg.classList.toggle('hidden', !isEvilGotham);
     avatarSpan.classList.toggle('hidden', isEvilGotham);
     avatarSpan.textContent = color === 'w' ? '♔' : '♚';
-    tagEl.classList.toggle('hidden', !isEvilGotham);
-    quipEl.classList.toggle('hidden', !isEvilGotham);
     if (isEvilGotham) {
-      quipEl.textContent = engineBusy ? '“Calculating your demise…”' : currentQuip;
+      barEl.dataset.persona = activePersona.key;
+      if (botMoveCount < 2) {
+        quipEl.classList.add('hidden');
+      } else if (engineBusy) {
+        quipEl.classList.remove('hidden');
+        if (!quipEl.querySelector('.thinking-dots')) {
+          quipEl.innerHTML = '<span class="thinking-dots" aria-label="Thinking"><span></span><span></span><span></span></span>';
+        }
+      } else {
+        quipEl.classList.remove('hidden');
+        const nextText = `“${currentQuip}”`;
+        if (quipEl.textContent !== nextText || quipEl.querySelector('.thinking-dots')) {
+          quipEl.textContent = nextText;
+          quipEl.style.animation = 'none';
+          void quipEl.offsetWidth;
+          quipEl.style.animation = '';
+        }
+      }
+    } else {
+      quipEl.classList.add('hidden');
+      delete barEl.dataset.persona;
     }
     barEl.classList.toggle('is-thinking', isEvilGotham && engineBusy);
   };
 
-  applyStrip(topColor, els.topPlayerName, els.topAvatar, els.topAvatarImg, els.topTag, els.topQuip, els.topPlayerBar);
-  applyStrip(bottomColor, els.bottomPlayerName, els.bottomAvatar, els.bottomAvatarImg, els.bottomTag, els.bottomQuip, els.bottomPlayerBar);
+  applyStrip(topColor, els.topPlayerName, els.topAvatar, els.topAvatarImg, els.topQuip, els.topPlayerBar);
+  applyStrip(bottomColor, els.bottomPlayerName, els.bottomAvatar, els.bottomAvatarImg, els.bottomQuip, els.bottomPlayerBar);
 
   const { capturedByWhite, capturedByBlack, diff } = game.getMaterialSummary();
   const renderCaps = (el, list) => {
@@ -348,8 +385,15 @@ async function runEngineMove() {
     els.engineStats.textContent = `${nodes} nodes • ${result.elapsedMs} ms`;
 
     if (result.bestmove && result.bestmove !== '(none)') {
-      game.makeUciMove(result.bestmove);
-      pickEvilQuip();
+      const botMove = game.makeUciMove(result.bestmove);
+      botMoveCount++;
+      const botCp = latestLine && !Number.isNaN(latestLine.score) ? latestLine.score : null;
+      const isUrgentEvent = game.chess.isCheckmate() || game.inCheck() || botMove?.captured === 'r';
+      if (isUrgentEvent || botMoveCount % 2 === 0) {
+        pickEvilQuip({ actor: 'bot', move: botMove, botCp });
+      } else if (botCp !== null) {
+        lastBotCp = botCp;
+      }
     }
     setEnginePill('ready', `Evil Gotham Ready (${PRESET_NETS[netKey]?.label || 'Custom'})`);
   } catch (err) {
@@ -365,6 +409,9 @@ async function runEngineMove() {
 function handleHumanMove(moveSpec) {
   const moved = game.makeMove(moveSpec);
   if (!moved) return;
+  if (botMoveCount >= 2 && (game.inCheck() || moved.captured || moved.flags?.includes('e') || moved.promotion)) {
+    pickEvilQuip({ actor: 'human', move: moved, botCp: null });
+  }
   refreshUI();
   if (!showOutcomeIfOver()) {
     runEngineMove();
@@ -376,6 +423,9 @@ function startNewGame() {
   engine.stop();
   engine.reset();
   game.reset();
+  lastBotCp = null;
+  botMoveCount = 0;
+  currentQuip = activePersona.quip;
   boardUI.clearSelection();
   boardUI.setHint(null);
   boardUI.setOrientation(getMode() === 'bot' ? getHumanSide() : 'w');
@@ -580,6 +630,12 @@ async function bootstrap() {
   if (GOTHAM_PERSONAS[urlMode]) {
     els.netSelect.value = activePersona.netKey;
     els.nodesRange.value = String(activePersona.nodesIndex);
+  }
+  const initialMovesParam = new URLSearchParams(window.location.search).get('moves');
+  if (initialMovesParam) {
+    for (const uci of initialMovesParam.split(',').filter(Boolean)) {
+      game.makeUciMove(uci);
+    }
   }
   bindEvents();
   bindGuideAndBanner();

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Live — Evil Gotham Chess</title>
+  <link rel="icon" type="image/png" href="images/main-imgs/evil-gotham.png" />
+  <link rel="apple-touch-icon" href="images/main-imgs/evil-gotham.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/board.css" />
+</head>
+<body class="cc-body">
+  <div class="cc-layout">
+    <!-- Left Vertical Navigation Rail (Chess.com style) -->
+    <aside class="cc-rail" aria-label="Primary Navigation">
+      <a href="index.html" class="cc-rail-brand">
+        <img src="images/main-imgs/gothamchesslogo.webp" alt="GothamChess" />
+      </a>
+
+      <nav class="cc-rail-nav">
+        <a href="index.html" class="cc-rail-link">
+          <span class="cc-rail-ico" aria-hidden="true">&#8962;</span>
+          <span>Home</span>
+        </a>
+        <a href="play.html" class="cc-rail-link">
+          <span class="cc-rail-ico" aria-hidden="true">&#9823;</span>
+          <span>Play Live</span>
+        </a>
+        <a href="test.html" class="cc-rail-link is-active">
+          <span class="cc-rail-ico" aria-hidden="true">&#9881;</span>
+          <span>Test Live</span>
+        </a>
+        <a href="index.html#gothams" class="cc-rail-link">
+          <span class="cc-rail-ico" aria-hidden="true">&#9813;</span>
+          <span>Gothams</span>
+        </a>
+        <a href="index.html#how-to-play" class="cc-rail-link">
+          <span class="cc-rail-ico" aria-hidden="true">?</span>
+          <span>How to Play</span>
+        </a>
+      </nav>
+
+      <div class="cc-rail-footer">
+        <a href="play.html" class="cc-rail-pill cc-rail-pill-red">Play Live &rarr;</a>
+      </div>
+    </aside>
+
+    <!-- Center Chessboard + Eval Bar Stage -->
+    <main class="cc-center" id="arena">
+      <div id="envWarning" class="env-warning hidden" role="alert"></div>
+
+      <div class="cc-board-with-eval">
+        <div class="eval-bar-wrap cc-eval-wrap" title="Engine Evaluation (White perspective)">
+          <div class="eval-bar">
+            <div class="eval-fill" id="evalFill" style="height: 50%;"></div>
+          </div>
+          <span class="eval-score" id="evalScore">0.0</span>
+        </div>
+
+        <div class="cc-board-wrap">
+          <div class="player-strip cc-strip" id="topPlayerBar">
+            <div class="player-info">
+              <div class="avatar-frame" id="topAvatarFrame">
+                <img class="frontman-img" id="topAvatarImg" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
+                <span class="player-avatar hidden" id="topAvatar">&#9818;</span>
+              </div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span class="player-name" id="topPlayerName">Evil Gotham</span>
+                </div>
+                <div class="frontman-quip" id="topQuip">“I HAVE A PLAN.”</div>
+                <div class="captured-row" id="topCaptured"></div>
+              </div>
+            </div>
+            <span class="material-adv" id="topAdvantage"></span>
+          </div>
+
+          <div class="chessboard cc-board" id="chessboard" aria-label="Chessboard"></div>
+
+          <div class="player-strip cc-strip" id="bottomPlayerBar">
+            <div class="player-info">
+              <div class="avatar-frame" id="bottomAvatarFrame">
+                <img class="frontman-img hidden" id="bottomAvatarImg" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
+                <span class="player-avatar" id="bottomAvatar">&#9812;</span>
+              </div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span class="player-name" id="bottomPlayerName">You (White)</span>
+                </div>
+                <div class="frontman-quip hidden" id="bottomQuip"></div>
+                <div class="captured-row" id="bottomCaptured"></div>
+              </div>
+            </div>
+            <span class="material-adv" id="bottomAdvantage"></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Full-Height Sandbox Panel -->
+    <aside class="cc-panel">
+      <div class="cc-panel-top">
+        <div class="cc-panel-header">
+          <div>
+            <span class="eyebrow" style="margin-bottom: 0;">TEST LIVE</span>
+            <h1 class="cc-panel-title">Engine Sandbox</h1>
+          </div>
+          <span class="turn-badge" id="turnBadge">White to move</span>
+        </div>
+
+        <div class="control-grid cc-controls">
+          <label class="field">
+            <span>Mode</span>
+            <select id="modeSelect">
+              <option value="bot" selected>vs Evil Gotham</option>
+              <option value="local">Pass &amp; Play</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Play As</span>
+            <select id="sideSelect">
+              <option value="w" selected>White</option>
+              <option value="b">Black</option>
+            </select>
+          </label>
+
+          <label class="field full">
+            <span>Gotham Brain</span>
+            <select id="netSelect">
+              <option value="evilgyal-6" selected>Evil Gyal v6 — Chaotic Sacrificial (1.2 MB)</option>
+              <option value="goodgyal-5">Good Gyal v5 — Solid Positional (1.2 MB)</option>
+              <option value="tinygyal-8">Tiny Gyal v8 — Ultra-Fast Micro (596 KB)</option>
+              <option value="custom">Custom Weights (.pb / .pb.gz)…</option>
+            </select>
+          </label>
+
+          <div class="field full hidden" id="customNetRow">
+            <span>Upload Open-Source Weight File</span>
+            <input type="file" id="customNetInput" accept=".pb,.gz,.pb.gz" />
+          </div>
+
+          <label class="field full">
+            <span>Search Nodes: <strong id="nodesValue">64</strong></span>
+            <input type="range" id="nodesRange" min="0" max="5" step="1" value="2" />
+            <div class="range-ticks">
+              <span>1</span>
+              <span>16</span>
+              <span>64</span>
+              <span>200</span>
+              <span>500</span>
+              <span>1000</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="cc-pv-section">
+        <div class="cc-subhead">
+          <span>Engine Lines</span>
+          <span class="meta-label" id="engineStats">Ready</span>
+        </div>
+        <div class="pv-box cc-pv-box" id="pvBox">Make a move or click <strong>Ask Hint</strong> to inspect top candidate lines.</div>
+      </div>
+
+      <div class="cc-panel-moves">
+        <div class="cc-subhead">
+          <span>Moves</span>
+          <button type="button" class="btn-link" id="copyFenBtn">Copy FEN</button>
+        </div>
+        <div class="moves-list cc-moves-list" id="movesList">
+          <div class="empty-moves">No moves played yet.</div>
+        </div>
+      </div>
+
+      <div class="cc-panel-actions">
+        <button type="button" class="btn primary" id="newGameBtn">New Game</button>
+        <button type="button" class="btn" id="undoBtn">Undo</button>
+        <button type="button" class="btn" id="flipBtn">Flip Board</button>
+        <button type="button" class="btn accent" id="hintBtn">Ask Hint</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+    <div class="modal-card">
+      <h3>Promote Pawn</h3>
+      <div class="promotion-choices" id="promotionChoices"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="gameOverModal" role="dialog" aria-modal="true" aria-label="Game over">
+    <div class="modal-card">
+      <img class="modal-frontman" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
+      <h3 id="gameOverTitle">Game Over</h3>
+      <p id="gameOverSubtitle"></p>
+      <div class="action-row">
+        <button type="button" class="btn primary" id="playAgainBtn">Play Again</button>
+        <button type="button" class="btn" id="closeGameOverBtn">Inspect Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/playModal.js"></script>
+</body>
+</html>
