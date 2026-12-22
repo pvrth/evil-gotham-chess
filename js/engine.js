@@ -1,4 +1,4 @@
-import makeZerofish from '../node_modules/@lichess-org/zerofish/dist/zerofish.js';
+import makeZerofish from '../vendor/zerofish/zerofish.js';
 
 export const PRESET_NETS = {
   'evilgyal-6': {
@@ -44,7 +44,7 @@ export class Lc0Engine {
 
   async init() {
     if (this.zerofish) return this.zerofish;
-    const distBase = new URL('../node_modules/@lichess-org/zerofish/dist/', import.meta.url);
+    const distBase = new URL('../vendor/zerofish/', import.meta.url);
     this.zerofish = await makeZerofish({
       locator: (file) => new URL(file, distBase).href,
     });

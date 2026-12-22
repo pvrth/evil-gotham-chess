@@ -1,4 +1,4 @@
-import { Chess } from '../node_modules/chess.js/dist/esm/chess.js';
+import { Chess } from '../vendor/chess.js';
 import { PIECE_VALUES } from './pieces.js';
 
 export class GameState {

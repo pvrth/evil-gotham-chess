@@ -62,6 +62,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Evil Gotham Chess (Lc0) server running at http://127.0.0.1:${PORT}`);
-});
+function startServer(port) {
+  server.once('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`Port ${port} is in use, trying ${port + 1}...`);
+      startServer(port + 1);
+    } else {
+      throw err;
+    }
+  });
+
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Evil Gotham Chess (Lc0) server running at http://127.0.0.1:${port}`);
+  });
+}
+
+startServer(PORT);
