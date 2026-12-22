@@ -49,9 +49,22 @@ export class GameState {
 
   makeUciMove(uci) {
     if (!uci || uci.length < 4) return null;
-    const from = uci.slice(0, 2);
-    const to = uci.slice(2, 4);
+    let from = uci.slice(0, 2);
+    let to = uci.slice(2, 4);
     const promotion = uci.length > 4 ? uci[4] : undefined;
+
+    // Normalize Chess960 king-captures-rook castling notation (e.g. e8h8 -> e8g8)
+    const castle960Map = {
+      e1h1: 'g1',
+      e1a1: 'c1',
+      e8h8: 'g8',
+      e8a8: 'c8',
+    };
+    const piece = this.chess.get(from);
+    if (piece?.type === 'k' && castle960Map[`${from}${to}`]) {
+      to = castle960Map[`${from}${to}`];
+    }
+
     return this.makeMove({ from, to, promotion });
   }
 

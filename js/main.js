@@ -5,10 +5,45 @@ import { getPieceImage } from './pieces.js';
 
 const NODE_PRESETS = [1, 16, 64, 200, 500, 1000];
 
+const GOTHAM_PERSONAS = {
+  easy: {
+    name: 'Blindfold Gotham',
+    avatar: 'images/main-imgs/blindfold-gotham.png',
+    netKey: 'tinygyal-8',
+    nodesIndex: 1, // 16 nodes
+    quip: '“I can’t even see the board and I’m still playing.”',
+  },
+  medium: {
+    name: 'Neutral Gotham',
+    avatar: 'images/main-imgs/neutral-gotham.png',
+    netKey: 'goodgyal-5',
+    nodesIndex: 2, // 64 nodes
+    quip: '“Solid moves only. Show me what you’ve got.”',
+  },
+  hard: {
+    name: 'Evil Gotham',
+    avatar: 'images/main-imgs/evil-gotham.png',
+    netKey: 'evilgyal-6',
+    nodesIndex: 2, // 64 nodes
+    quip: '“Show me your best. Or don’t.”',
+  },
+  extreme: {
+    name: 'Mitten-Licker Gotham',
+    avatar: 'images/main-imgs/mitten-licker-gotham.png',
+    netKey: 'evilgyal-6',
+    nodesIndex: 4, // 500 nodes
+    quip: '“Mittens mode activated. Good luck.”',
+  },
+};
+
+const urlMode = new URLSearchParams(window.location.search).get('mode');
+const activePersona = GOTHAM_PERSONAS[urlMode] || GOTHAM_PERSONAS.hard;
+
 const els = {
   chessboard: document.getElementById('chessboard'),
   engineStatusPill: document.getElementById('engineStatusPill'),
   engineStatusText: document.getElementById('engineStatusText'),
+  heroStatusBadge: document.getElementById('heroStatusBadge'),
   envWarning: document.getElementById('envWarning'),
   evalFill: document.getElementById('evalFill'),
   evalScore: document.getElementById('evalScore'),
@@ -86,6 +121,10 @@ function getNodes() {
 function setEnginePill(state, text) {
   els.engineStatusPill.dataset.state = state;
   els.engineStatusText.textContent = text;
+  if (els.heroStatusBadge) {
+    els.heroStatusBadge.textContent =
+      state === 'ready' ? 'ONLINE' : state === 'thinking' ? 'THINKING' : state === 'error' ? 'OFFLINE' : 'LOADING';
+  }
 }
 
 function promptPromotion(color) {
@@ -170,7 +209,7 @@ const EVIL_QUIPS = [
   '“Go ahead. Push that pawn.”',
 ];
 
-let currentQuip = '“Show me your best. Or don’t.”';
+let currentQuip = activePersona.quip;
 
 function pickEvilQuip() {
   currentQuip = EVIL_QUIPS[Math.floor(Math.random() * EVIL_QUIPS.length)];
@@ -185,7 +224,8 @@ function renderPlayerBars() {
   const applyStrip = (color, nameEl, avatarSpan, avatarImg, tagEl, quipEl, barEl) => {
     const colorName = color === 'w' ? 'White' : 'Black';
     const isEvilGotham = isBot && color !== humanSide;
-    nameEl.textContent = isEvilGotham ? `Evil Gotham (${colorName})` : (isBot ? `You (${colorName})` : `Player (${colorName})`);
+    nameEl.textContent = isEvilGotham ? `${activePersona.name} (${colorName})` : (isBot ? `You (${colorName})` : `Player (${colorName})`);
+    avatarImg.src = activePersona.avatar;
     avatarImg.classList.toggle('hidden', !isEvilGotham);
     avatarSpan.classList.toggle('hidden', isEvilGotham);
     avatarSpan.textContent = color === 'w' ? '♔' : '♚';
@@ -287,7 +327,7 @@ async function runEngineMove() {
 
   engineBusy = true;
   refreshUI();
-  setEnginePill('thinking', `Lc0 thinking (${nodes} nodes)…`);
+  setEnginePill('thinking', `Evil Gotham thinking (${nodes} nodes)…`);
 
   try {
     const result = await engine.analyze({
@@ -311,10 +351,10 @@ async function runEngineMove() {
       game.makeUciMove(result.bestmove);
       pickEvilQuip();
     }
-    setEnginePill('ready', `Evil Gotham Ready (Lc0 • ${PRESET_NETS[netKey]?.label || 'Custom'})`);
+    setEnginePill('ready', `Evil Gotham Ready (${PRESET_NETS[netKey]?.label || 'Custom'})`);
   } catch (err) {
-    console.error('Lc0 search failed:', err);
-    setEnginePill('error', `Lc0 error: ${err.message}`);
+    console.error('Engine search failed:', err);
+    setEnginePill('error', `Engine error: ${err.message}`);
   } finally {
     engineBusy = false;
     refreshUI();
@@ -342,7 +382,7 @@ function startNewGame() {
   els.gameOverModal.classList.add('hidden');
   els.evalScore.textContent = '0.0';
   els.evalFill.style.height = '50%';
-  els.pvBox.innerHTML = 'Make a move or click <strong>Lc0 Hint</strong> to inspect Leela Chess Zero’s top candidate lines.';
+  els.pvBox.innerHTML = 'Make a move or click <strong>Ask Hint</strong> to inspect Evil Gotham’s top candidate lines.';
   els.engineStats.textContent = 'Ready';
   refreshUI();
 
@@ -360,7 +400,7 @@ async function showHint() {
 
   engineBusy = true;
   refreshUI();
-  setEnginePill('thinking', `Analyzing top Lc0 lines (${nodes} nodes)…`);
+  setEnginePill('thinking', `Analyzing top lines (${nodes} nodes)…`);
 
   try {
     const result = await engine.analyze({
@@ -379,10 +419,10 @@ async function showHint() {
     renderPvLines(result.lines, turnBeforeSearch);
     boardUI.setHint(result.bestmove);
     els.engineStats.textContent = `Hint • ${nodes} nodes • ${result.elapsedMs} ms`;
-    setEnginePill('ready', `Lc0 Ready (${PRESET_NETS[netKey]?.label || 'Custom'})`);
+    setEnginePill('ready', `Evil Gotham Ready (${PRESET_NETS[netKey]?.label || 'Custom'})`);
   } catch (err) {
-    console.error('Lc0 hint failed:', err);
-    setEnginePill('error', `Lc0 error: ${err.message}`);
+    console.error('Hint search failed:', err);
+    setEnginePill('error', `Engine error: ${err.message}`);
   } finally {
     engineBusy = false;
     refreshUI();
@@ -439,7 +479,7 @@ function bindEvents() {
     if (!isCustom && engineReady) {
       setEnginePill('thinking', `Loading ${PRESET_NETS[els.netSelect.value].label} weights…`);
       await engine.preloadNet(els.netSelect.value);
-      setEnginePill('ready', `Lc0 Ready (${PRESET_NETS[els.netSelect.value].label})`);
+      setEnginePill('ready', `Evil Gotham Ready (${PRESET_NETS[els.netSelect.value].label})`);
       renderPlayerBars();
     }
   });
@@ -452,7 +492,7 @@ function bindEvents() {
       const bytes = await readWeightFile(file);
       const key = engine.registerCustomNet(file.name, bytes);
       els.netSelect.dataset.customKey = key;
-      setEnginePill('ready', `Lc0 Ready (${file.name})`);
+      setEnginePill('ready', `Evil Gotham Ready (${file.name})`);
       renderPlayerBars();
     } catch (err) {
       setEnginePill('error', err.message);
@@ -473,8 +513,76 @@ function bindEvents() {
   });
 }
 
+const GUIDE_CONTENT = {
+  play: {
+    title: 'Playing Against Evil Gotham',
+    steps: [
+      'Scroll to the <strong>Play Evil Gotham Live</strong> board and make a move by clicking or dragging a piece.',
+      'Watch the status badge switch to thinking while Lc0 evaluates the position locally in WebAssembly.',
+      'Adjust the <strong>Search Nodes</strong> slider (1 to 1,000) to trade speed for deeper MCTS calculation.',
+      'Use <strong>Ask Hint</strong> anytime to highlight Leela’s top move and inspect MultiPV lines.',
+    ],
+  },
+  brains: {
+    title: 'Switching Lc0 Neural Networks',
+    steps: [
+      'Open the <strong>Backend Lc0 Brain</strong> dropdown inside Match Setup.',
+      'Choose <strong>Evil Gyal v6</strong> for aggressive, sacrificial attacking chess.',
+      'Choose <strong>Good Gyal v5</strong> for balanced positional play, or <strong>Tiny Gyal v8</strong> for near-instant moves.',
+      'Weights are cached in memory after first load so switching personalities is immediate.',
+    ],
+  },
+  custom: {
+    title: 'Loading Custom Open-Source Lc0 Weights',
+    steps: [
+      'Select <strong>Custom Lc0 Weights (.pb / .pb.gz)…</strong> from the Backend Lc0 Brain menu.',
+      'Pick any small CPU-friendly Lc0 weight file (such as Maia or Bad Gyal nets) from your machine.',
+      'Gzipped <code>.pb.gz</code> files are decompressed automatically in-browser via <code>DecompressionStream</code>.',
+      'Start a game immediately—Evil Gotham will play using your custom neural network.',
+    ],
+  },
+  server: {
+    title: 'Running the Local COOP/COEP Server',
+    steps: [
+      'Install dependencies once with <code>npm install</code> inside the project folder.',
+      'Start the static server using <code>npm start</code> (serves on port 3000 by default).',
+      'The server automatically sets <code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Embedder-Policy</code> headers.',
+      'Open <code>http://127.0.0.1:3000</code> in any modern browser to enable <code>SharedArrayBuffer</code> for Lc0 WASM.',
+    ],
+  },
+};
+
+function bindGuideAndBanner() {
+  const closeBtn = document.getElementById('closeAnnouncementBtn');
+  const bar = document.getElementById('announcementBar');
+  closeBtn?.addEventListener('click', () => bar?.classList.add('hidden'));
+
+  const tabs = document.querySelectorAll('.guide-tab');
+  const titleEl = document.getElementById('guideTitle');
+  const stepsEl = document.getElementById('guideSteps');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const data = GUIDE_CONTENT[tab.dataset.guide];
+      if (!data) return;
+      tabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      if (titleEl) titleEl.textContent = data.title;
+      if (stepsEl) {
+        stepsEl.innerHTML = data.steps
+          .map((s, i) => `<li><span class="step-idx">0${i + 1}.</span><span>${s}</span></li>`)
+          .join('');
+      }
+    });
+  });
+}
+
 async function bootstrap() {
+  if (GOTHAM_PERSONAS[urlMode]) {
+    els.netSelect.value = activePersona.netKey;
+    els.nodesRange.value = String(activePersona.nodesIndex);
+  }
   bindEvents();
+  bindGuideAndBanner();
   els.nodesValue.textContent = String(getNodes());
   refreshUI();
 
@@ -482,19 +590,19 @@ async function bootstrap() {
   if (!envCheck.ok) {
     els.envWarning.textContent = envCheck.reason;
     els.envWarning.classList.remove('hidden');
-    setEnginePill('error', 'COOP/COEP required for Lc0 WASM');
+    setEnginePill('error', 'COOP/COEP required for WASM');
     return;
   }
 
   try {
-    setEnginePill('thinking', 'Waking Evil Gotham (Lc0)…');
+    setEnginePill('thinking', 'Waking Evil Gotham…');
     await Promise.all([engine.init(), engine.preloadNet(getNetKey())]);
     engineReady = true;
-    setEnginePill('ready', `Evil Gotham Ready (Lc0 • ${PRESET_NETS[getNetKey()].label})`);
+    setEnginePill('ready', `Evil Gotham Ready (${PRESET_NETS[getNetKey()].label})`);
     refreshUI();
   } catch (err) {
-    console.error('Failed to initialize Lc0:', err);
-    setEnginePill('error', `Failed to load Lc0: ${err.message}`);
+    console.error('Failed to initialize engine:', err);
+    setEnginePill('error', `Failed to load engine: ${err.message}`);
   }
 }
 

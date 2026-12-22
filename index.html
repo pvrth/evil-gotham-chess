@@ -3,178 +3,297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evil Gotham Chess</title>
+  <title>Evil Gotham Chess — Neural Chess Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/board.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <img class="brand-avatar" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
-        <div>
-          <h1>Evil Gotham <span class="brand-red">Chess</span></h1>
-          <p class="subtitle">Neural Engine: Leela Chess Zero (Lc0)</p>
-        </div>
-      </div>
-      <div class="engine-pill" id="engineStatusPill" data-state="loading">
-        <span class="status-dot"></span>
-        <span id="engineStatusText">Waking Evil Gotham…</span>
-      </div>
-    </header>
-
-    <div id="envWarning" class="env-warning hidden" role="alert"></div>
-
-    <main class="arena">
-      <section class="board-column">
-        <div class="eval-bar-wrap" title="Evaluation (White perspective)">
-          <div class="eval-bar">
-            <div class="eval-fill" id="evalFill" style="height: 50%;"></div>
-          </div>
-          <span class="eval-score" id="evalScore">0.0</span>
-        </div>
-
-        <div class="board-stage">
-          <div class="player-strip" id="topPlayerBar">
-            <div class="player-info">
-              <div class="avatar-frame" id="topAvatarFrame">
-                <img class="frontman-img" id="topAvatarImg" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
-                <span class="player-avatar hidden" id="topAvatar">♚</span>
-              </div>
-              <div>
-                <div class="player-name-row">
-                  <span class="player-name" id="topPlayerName">Evil Gotham</span>
-                  <span class="frontman-tag" id="topTag">BOT</span>
-                </div>
-                <div class="frontman-quip" id="topQuip">“Show me your best. Or don’t.”</div>
-                <div class="captured-row" id="topCaptured"></div>
-              </div>
-            </div>
-            <span class="material-adv" id="topAdvantage"></span>
-          </div>
-
-          <div class="chessboard" id="chessboard" aria-label="Chessboard"></div>
-
-          <div class="player-strip" id="bottomPlayerBar">
-            <div class="player-info">
-              <div class="avatar-frame" id="bottomAvatarFrame">
-                <img class="frontman-img hidden" id="bottomAvatarImg" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
-                <span class="player-avatar" id="bottomAvatar">♔</span>
-              </div>
-              <div>
-                <div class="player-name-row">
-                  <span class="player-name" id="bottomPlayerName">You (White)</span>
-                  <span class="frontman-tag hidden" id="bottomTag">BOT</span>
-                </div>
-                <div class="frontman-quip hidden" id="bottomQuip"></div>
-                <div class="captured-row" id="bottomCaptured"></div>
-              </div>
-            </div>
-            <span class="material-adv" id="bottomAdvantage"></span>
-          </div>
-        </div>
-      </section>
-
-      <aside class="sidebar">
-        <div class="panel">
-          <div class="panel-header">
-            <h2>Match Setup</h2>
-            <span class="turn-badge" id="turnBadge">White to move</span>
-          </div>
-
-          <div class="control-grid">
-            <label class="field">
-              <span>Mode</span>
-              <select id="modeSelect">
-                <option value="bot" selected>Play vs Evil Gotham</option>
-                <option value="local">Pass &amp; Play (2 Players)</option>
-              </select>
-            </label>
-
-            <label class="field">
-              <span>Play As</span>
-              <select id="sideSelect">
-                <option value="w" selected>White</option>
-                <option value="b">Black</option>
-              </select>
-            </label>
-
-            <label class="field full">
-              <span>Backend Lc0 Brain</span>
-              <select id="netSelect">
-                <option value="evilgyal-6" selected>Evil Gyal v6 — Chaotic Sacrificial (1.2 MB)</option>
-                <option value="goodgyal-5">Good Gyal v5 — Solid Positional (1.2 MB)</option>
-                <option value="tinygyal-8">Tiny Gyal v8 — Ultra-Fast Micro (596 KB)</option>
-                <option value="custom">Custom Lc0 Weights (.pb / .pb.gz)…</option>
-              </select>
-            </label>
-
-            <div class="field full hidden" id="customNetRow">
-              <span>Upload Open-Source Lc0 Weight File</span>
-              <input type="file" id="customNetInput" accept=".pb,.gz,.pb.gz" />
-            </div>
-
-            <label class="field full">
-              <span>Search Nodes: <strong id="nodesValue">64</strong></span>
-              <input type="range" id="nodesRange" min="0" max="5" step="1" value="2" />
-              <div class="range-ticks">
-                <span>1 (Instant)</span>
-                <span>16</span>
-                <span>64</span>
-                <span>200</span>
-                <span>500</span>
-                <span>1000</span>
-              </div>
-            </label>
-          </div>
-
-          <div class="action-row">
-            <button type="button" class="btn primary" id="newGameBtn">New Game</button>
-            <button type="button" class="btn" id="undoBtn">Undo</button>
-            <button type="button" class="btn" id="flipBtn">Flip Board</button>
-            <button type="button" class="btn accent" id="hintBtn">Ask Hint</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <h2>Engine Lines (Lc0)</h2>
-            <span class="meta-label" id="engineStats">Ready</span>
-          </div>
-          <div class="pv-box" id="pvBox">Make a move or click <strong>Ask Hint</strong> to inspect Leela Chess Zero’s top candidate lines.</div>
-        </div>
-
-        <div class="panel moves-panel">
-          <div class="panel-header">
-            <h2>Move History</h2>
-            <button type="button" class="btn-link" id="copyFenBtn">Copy FEN</button>
-          </div>
-          <div class="moves-list" id="movesList">
-            <div class="empty-moves">No moves played yet.</div>
-          </div>
-        </div>
-      </aside>
-    </main>
+  <div class="announcement-bar" id="announcementBar">
+    <span>Powered by open-source <strong>Leela Chess Zero (Lc0)</strong> neural networks running locally in WebAssembly.</span>
+    <button type="button" class="announcement-close" id="closeAnnouncementBtn" aria-label="Dismiss announcement">&times;</button>
   </div>
 
-  <div class="modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
-    <div class="modal-card">
-      <h3>Promote Pawn</h3>
-      <div class="promotion-choices" id="promotionChoices"></div>
-    </div>
-  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#hero" class="site-brand">
+        <img class="brand-logo" src="images/main-imgs/gothamchesslogo.webp" alt="GothamChess" />
+      </a>
 
-  <div class="modal-backdrop hidden" id="gameOverModal" role="dialog" aria-modal="true" aria-label="Game over">
-    <div class="modal-card">
-      <img class="modal-frontman" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
-      <h3 id="gameOverTitle">Game Over</h3>
-      <p id="gameOverSubtitle"></p>
-      <div class="action-row">
-        <button type="button" class="btn primary" id="playAgainBtn">Play Again</button>
-        <button type="button" class="btn" id="closeGameOverBtn">Inspect Board</button>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="play.html" class="nav-link">Play Live</a>
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-to-play" class="nav-link">How to Play</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="play.html" class="btn-solid-mono">Play Live</a>
       </div>
     </div>
-  </div>
+  </header>
 
-  <script type="module" src="js/main.js"></script>
+  <main>
+    <section class="section hero-section" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">NEURAL CHESS ARENA</div>
+          <h1 class="hero-title" id="heroTitle">
+            <span class="hero-word" id="heroWord0">Evil</span>
+            <span class="hero-word" id="heroWord1">Gotham.</span><br />
+            <span class="hero-word hero-title-muted" id="heroWord2">Neural</span>
+            <span class="hero-word hero-title-muted" id="heroWord3">chess.</span>
+          </h1>
+          <p class="hero-lead">
+            Face Evil Gotham in a sleek black-and-red chess arena. Instant moves,
+            fearless sacrifices, and zero server lag—right inside your browser.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="play.html" class="btn-solid-mono btn-lg" id="heroPlayBtn">Play Evil Gotham</a>
+            <a href="#gothams" class="btn-outline-mono btn-lg">Meet Gothams</a>
+          </div>
+
+          <div class="hero-specs">
+            <div class="spec-item">
+              <span class="spec-label">OPPONENT</span>
+              <span class="spec-value">Evil Gotham</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">PLAYSTYLE</span>
+              <span class="spec-value">Sacrificial / Sharp</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">BRAINS</span>
+              <span class="spec-value">Evil &bull; Good &bull; Tiny</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">PLAYABLE</span>
+              <span class="spec-value">Instant in Browser</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-preview">
+          <div class="preview-card">
+            <div class="preview-card-header">
+              <span class="preview-label">EVIL GOTHAM</span>
+              <span class="status-badge-mono">READY</span>
+            </div>
+            <div class="preview-portrait-wrap">
+              <div class="portrait-stage" id="portraitStage">
+                <img class="preview-portrait" src="images/main-imgs/evil-gotham.png" alt="Evil Gotham" />
+                <span class="eye-glow eye-left" id="eyeLeft" aria-hidden="true"></span>
+                <span class="eye-glow eye-right" id="eyeRight" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="preview-card-footer">
+              <span class="square-tag">EG</span>
+              <span class="preview-caption">Chaotic Sacrificial Mode</span>
+              <span class="preview-note">Zero Lag</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="laser-overlay" id="laserOverlay" aria-hidden="true">
+        <defs>
+          <filter id="laserBlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+        <line class="laser-beam-glow" id="laserLeftGlow" x1="0" y1="0" x2="0" y2="0" filter="url(#laserBlur)" />
+        <line class="laser-beam-core" id="laserLeftCore" x1="0" y1="0" x2="0" y2="0" />
+        <line class="laser-beam-glow" id="laserRightGlow" x1="0" y1="0" x2="0" y2="0" filter="url(#laserBlur)" />
+        <line class="laser-beam-core" id="laserRightCore" x1="0" y1="0" x2="0" y2="0" />
+        <circle class="laser-impact" id="laserImpact" cx="0" cy="0" r="0" filter="url(#laserBlur)" />
+      </svg>
+    </section>
+
+    <section class="section" id="gothams">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">CHOOSE YOUR OPPONENT</div>
+            <h2 class="section-title">Meet the Gothams</h2>
+          </div>
+        </div>
+
+        <div class="gothams-grid">
+          <article class="gotham-card is-easy">
+            <div class="gotham-img-wrap">
+              <img src="images/main-imgs/blindfold-gotham.png" alt="Blindfold Gotham — Easy" />
+              <span class="diff-badge diff-easy">EASY</span>
+            </div>
+            <div class="gotham-body">
+              <h3>Blindfold Gotham</h3>
+              <p>Playing blindfolded. Gives you room to breathe and forgives a slip-up.</p>
+              <a href="play.html?mode=easy" class="gotham-play-link">Play Easy &rarr;</a>
+            </div>
+          </article>
+
+          <article class="gotham-card is-medium">
+            <div class="gotham-img-wrap">
+              <img src="images/main-imgs/neutral-gotham.png" alt="Neutral Gotham — Medium" />
+              <span class="diff-badge diff-medium">MEDIUM</span>
+            </div>
+            <div class="gotham-body">
+              <h3>Neutral Gotham</h3>
+              <p>Calm, positional, and disciplined. Punishes lazy moves cleanly.</p>
+              <a href="play.html?mode=medium" class="gotham-play-link">Play Medium &rarr;</a>
+            </div>
+          </article>
+
+          <article class="gotham-card is-featured">
+            <div class="gotham-img-wrap">
+              <img src="images/main-imgs/evil-gotham.png" alt="Evil Gotham — Hard" />
+              <span class="diff-badge diff-hard">HARD</span>
+            </div>
+            <div class="gotham-body">
+              <h3>Evil Gotham</h3>
+              <p>Pure sacrificial chaos. Sharp gambits and relentless attacks.</p>
+              <a href="play.html?mode=hard" class="gotham-play-link">Play Hard &rarr;</a>
+            </div>
+          </article>
+
+          <article class="gotham-card is-extreme">
+            <div class="gotham-img-wrap">
+              <div class="extreme-fire" aria-hidden="true"></div>
+              <div class="extreme-fumes" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <img class="extreme-portrait" src="images/main-imgs/mitten-licker-gotham.png" alt="Mitten-Licker Gotham — Extreme" />
+              <span class="diff-badge diff-extreme">EXTREME</span>
+            </div>
+            <div class="gotham-body">
+              <h3>Mitten-Licker Gotham</h3>
+              <p>Unhinged calculation. Deep search and maximum disrespect.</p>
+              <a href="play.html?mode=extreme" class="gotham-play-link">Play Extreme &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="overview-prose">
+          <div class="eyebrow">THE OPPONENT</div>
+          <h2 class="section-title">No Mercy. Pure Chaos.</h2>
+          <p>
+            Evil Gotham isn’t here to trade down into a quiet endgame. Built for
+            sharp tactics, bold sacrifices, and relentless pressure, every move is
+            aimed at keeping you off balance.
+          </p>
+          <p>
+            Play as White or Black, dial the thinking strength from instant blitz
+            instincts up to deep calculation, or ask for a hint whenever a position
+            gets out of hand.
+          </p>
+          <blockquote class="pull-quote">
+            “You really thought that square was safe? Go ahead—push that pawn.”
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">PERSONALITIES &amp; TOOLS</div>
+            <h2 class="section-title">Choose Your Challenge</h2>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <article class="cap-card">
+            <div class="cap-num">01</div>
+            <h3>Evil Mode</h3>
+            <p>Wild piece sacrifices, sharp gambits, and fearless attacking chess from move one.</p>
+            <span class="cap-pill">Aggressive</span>
+          </article>
+          <article class="cap-card">
+            <div class="cap-num">02</div>
+            <h3>Good &amp; Tiny Modes</h3>
+            <p>Switch to solid positional play with Good Mode, or near-instant replies with Tiny Mode.</p>
+            <span class="cap-pill">Balanced / Fast</span>
+          </article>
+          <article class="cap-card">
+            <div class="cap-num">03</div>
+            <h3>Runs Right Here</h3>
+            <p>Everything runs locally inside your browser—no sign-ups, no queues, no server lag.</p>
+            <span class="cap-pill">Instant Play</span>
+          </article>
+          <article class="cap-card">
+            <div class="cap-num">04</div>
+            <h3>Live Eval &amp; Hints</h3>
+            <p>Watch the evaluation bar swing in real time and reveal the top 3 moves on demand.</p>
+            <span class="cap-pill">Top 3 Lines</span>
+          </article>
+          <article class="cap-card">
+            <div class="cap-num">05</div>
+            <h3>Adjustable Strength</h3>
+            <p>Slide from 1-node blitz instincts up to 1,000-node deep calculation anytime.</p>
+            <span class="cap-pill">1 – 1,000 Nodes</span>
+          </article>
+          <article class="cap-card">
+            <div class="cap-num">06</div>
+            <h3>Custom Brains</h3>
+            <p>Drop in your own compatible <code>.pb</code> or <code>.pb.gz</code> weights to test new styles.</p>
+            <span class="cap-pill">Custom Upload</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-to-play">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">GET STARTED</div>
+            <h2 class="section-title">How to Play</h2>
+          </div>
+        </div>
+
+        <div class="guide-card">
+          <div class="guide-tabs" role="tablist">
+            <button type="button" class="guide-tab active" data-guide="play" role="tab">Play vs Evil Gotham</button>
+            <button type="button" class="guide-tab" data-guide="brains" role="tab">Switch Personalities</button>
+            <button type="button" class="guide-tab" data-guide="custom" role="tab">Custom Brains</button>
+            <button type="button" class="guide-tab" data-guide="hints" role="tab">Hints &amp; Controls</button>
+          </div>
+          <div class="guide-panel" id="guidePanel">
+            <h3 id="guideTitle">Playing Against Evil Gotham</h3>
+            <ol class="guide-steps" id="guideSteps">
+              <li><span class="step-idx">01.</span><span>Click <strong>Play Evil Gotham</strong> to open the board arena.</span></li>
+              <li><span class="step-idx">02.</span><span>Pick White or Black, then click or drag any piece to make your move.</span></li>
+              <li><span class="step-idx">03.</span><span>Adjust the <strong>Search Nodes</strong> slider to control how deep Evil Gotham thinks.</span></li>
+              <li><span class="step-idx">04.</span><span>Use <strong>Ask Hint</strong> anytime to highlight the best move and top continuations.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Evil Gotham Chess</div>
+        <p class="footer-note">Neural chess arena running locally in your browser.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">Home</a>
+        <a href="play.html">Play Live</a>
+        <a href="#overview">Overview</a>
+        <a href="#features">Features</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/home.js"></script>
 </body>
 </html>

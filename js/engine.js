@@ -48,6 +48,8 @@ export class Lc0Engine {
     this.zerofish = await makeZerofish({
       locator: (file) => new URL(file, distBase).href,
     });
+    // Standard chess castling notation (e1g1 / e8g8) instead of Chess960 (e1h1 / e8h8)
+    this.zerofish.all?.('setoption name UCI_Chess960 value false');
     return this.zerofish;
   }
 
