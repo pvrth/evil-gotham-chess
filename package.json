@@ -1,0 +1,25 @@
+{
+  "name": "evil-gotham-chess",
+  "version": "1.0.0",
+  "description": "GOTHAM CHILL",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pvrth/evil-gotham-chess.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pvrth/evil-gotham-chess/issues"
+  },
+  "homepage": "https://github.com/pvrth/evil-gotham-chess#readme",
+  "dependencies": {
+    "@lichess-org/zerofish": "^0.0.40",
+    "chess.js": "^1.4.0"
+  }
+}
